@@ -1,0 +1,1016 @@
+h<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <style>
+        body { background-color: #f4f6f9; font-family: Arial, sans-serif; }
+        .sidebar { height: 100vh; position: fixed; width: 250px; padding-top: 20px; background-color: #007bff; }
+        .content { margin-left: 250px; padding: 20px; }
+        .nav-link { color: white !important; }
+        .nav-link.active { background-color: #0056b3; border-radius: 5px; }
+        .card-stats { border-left: 5px solid; transition: transform 0.2s; }
+        .card-stats:hover { transform: scale(1.02); }
+        .card-books { border-left-color: #007bff; }
+        .card-members { border-left-color: #28a745; }
+        .card-trans { border-left-color: #ffc107; }
+        .btn-primary { background-color: #007bff; border-color: #007bff; }
+        .btn-primary:hover { background-color: #0056b3; }
+        .alert { margin-bottom: 20px; }
+        @media (max-width: 768px) {
+            .sidebar { position: relative; height: auto; width: 100%; }
+            .content { margin-left: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Login Page -->
+<div id="login" class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white text-center">
+                    <h4>Library Management System</h4>
+                </div>
+                <div class="card-body">
+                    <div id="loginError" class="alert alert-danger d-none"></div>
+                    <form id="loginForm">
+                        <div class="mb-3">
+                            <label for="username" class="form-label">Username</label>
+                            <input type="text" class="form-control" id="username" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Password</label>
+                            <input type="password" class="form-control" id="password" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Login</button>
+                    </form>
+                    <div class="text-center mt-3">
+                        <a href="#" id="forgotLink">Forgot Password?</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Forgot Password Page -->
+<div id="forgot" class="container mt-5" style="display: none;">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-warning text-white text-center">
+                    <h4>Password Recovery</h4>
+                </div>
+                <div class="card-body">
+                    <div id="forgotError" class="alert alert-danger d-none"></div>
+                    <form id="forgotForm">
+                        <div class="mb-3">
+                            <label for="forgotUsername" class="form-label">Username</label>
+                            <input type="text" class="form-control" id="forgotUsername" required>
+                        </div>
+                        <div class="mb-3" id="questionSection" style="display: none;">
+                            <label id="securityQuestion" class="form-label"></label>
+                            <input type="text" class="form-control" id="securityAnswer" required>
+                        </div>
+                        <div class="mb-3" id="newPasswordSection" style="display: none;">
+                            <label for="newPassword" class="form-label">New Password</label>
+                            <input type="password" class="form-control" id="newPassword" required>
+                        </div>
+                        <button type="submit" class="btn btn-warning w-100">Submit</button>
+                    </form>
+                    <div class="text-center mt-3">
+                        <a href="#" id="backToLogin">Back to Login</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Main Application -->
+<div id="app" style="display: none;">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">Library Management System</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" id="logout">Logout</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-3 col-lg-2 sidebar">
+                <ul class="nav flex-column">
+                    <li class="nav-item"><a class="nav-link" href="#" data-section="dashboard">Dashboard</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" data-section="books">Books</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" data-section="members">Members</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" data-section="transactions">Transactions</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" data-section="users">Users</a></li>
+                </ul>
+            </div>
+            <div class="col-md-9 col-lg-10 content">
+                <!-- Dashboard Section -->
+                <div id="dashboard">
+                    <h2 class="mb-4">Dashboard</h2>
+                    <div id="welcomeMessage" class="alert alert-success"></div>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="card card-stats card-books shadow">
+                                <div class="card-body">
+                                    <h5 class="card-title">Total Books</h5>
+                                    <p class="card-text display-4" id="totalBooks">0</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card card-stats card-members shadow">
+                                <div class="card-body">
+                                    <h5 class="card-title">Registered Members</h5>
+                                    <p class="card-text display-4" id="totalMembers">0</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card card-stats card-trans shadow">
+                                <div class="card-body">
+                                    <h5 class="card-title">Active Transactions</h5>
+                                    <p class="card-text display-4" id="activeTrans">0</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Books Section -->
+                <div id="books" style="display: none;">
+                    <h2 class="mb-4">Books Management</h2>
+                    <div class="mb-3">
+                        <input type="text" class="form-control" id="bookSearch" placeholder="Search books by title, author, or ISBN">
+                    </div>
+                    <button class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#bookModal">Add Book</button>
+                    <table class="table table-striped table-hover">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Title</th>
+                                <th>Author</th>
+                                <th>ISBN</th>
+                                <th>Quantity</th>
+                                <th>Available</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="booksTable"></tbody>
+                    </table>
+                </div>
+
+                <!-- Members Section -->
+                <div id="members" style="display: none;">
+                    <h2 class="mb-4">Members Management</h2>
+                    <div class="mb-3">
+                        <input type="text" class="form-control" id="memberSearch" placeholder="Search members by name or email">
+                    </div>
+                    <button class="btn btn-success mb-3" data-bs-toggle="modal" data-bs-target="#memberModal">Add Member</button>
+                    <table class="table table-striped table-hover">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="membersTable"></tbody>
+                    </table>
+                </div>
+
+                <!-- Transactions Section -->
+                <div id="transactions" style="display: none;">
+                    <h2 class="mb-4">Transactions Management</h2>
+                    <div class="mb-3">
+                        <input type="text" class="form-control" id="transSearch" placeholder="Search transactions by book or member">
+                    </div>
+                    <button class="btn btn-warning mb-3" data-bs-toggle="modal" data-bs-target="#issueModal">Issue Book</button>
+                    <table class="table table-striped table-hover">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Book Title</th>
+                                <th>Member Name</th>
+                                <th>Issue Date</th>
+                                <th>Due Date</th>
+                                <th>Return Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transTable"></tbody>
+                    </table>
+                </div>
+
+                <!-- Users Section -->
+                <div id="users" style="display: none;">
+                    <h2 class="mb-4">Users Management</h2>
+                    <div class="mb-3">
+                        <input type="text" class="form-control" id="userSearch" placeholder="Search users by username">
+                    </div>
+                    <button class="btn btn-info mb-3" data-bs-toggle="modal" data-bs-target="#userModal">Add User</button>
+                    <table class="table table-striped table-hover">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Username</th>
+                                <th>Security Question</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Book Modal -->
+<div class="modal fade" id="bookModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="bookModalTitle">Add Book</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="bookError" class="alert alert-danger d-none"></div>
+                <form id="bookForm">
+                    <input type="hidden" id="bookId">
+                    <div class="mb-3">
+                        <label for="bookTitle" class="form-label">Title</label>
+                        <input type="text" class="form-control" id="bookTitle" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="bookAuthor" class="form-label">Author</label>
+                        <input type="text" class="form-control" id="bookAuthor" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="bookISBN" class="form-label">ISBN</label>
+                        <input type="text" class="form-control" id="bookISBN" required pattern="[0-9]{10,13}">
+                    </div>
+                    <div class="mb-3">
+                        <label for="bookQuantity" class="form-label">Quantity</label>
+                        <input type="number" class="form-control" id="bookQuantity" required min="1">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" id="saveBook">Save</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Member Modal -->
+<div class="modal fade" id="memberModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title" id="memberModalTitle">Add Member</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="memberError" class="alert alert-danger d-none"></div>
+                <form id="memberForm">
+                    <input type="hidden" id="memberId">
+                    <div class="mb-3">
+                        <label for="memberName" class="form-label">Name</label>
+                        <input type="text" class="form-control" id="memberName" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="memberEmail" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="memberEmail" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="memberPhone" class="form-label">Phone</label>
+                        <input type="text" class="form-control" id="memberPhone" required pattern="[0-9]{10}">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-success" id="saveMember">Save</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Issue Book Modal -->
+<div class="modal fade" id="issueModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-white">
+                <h5 class="modal-title">Issue Book</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="issueError" class="alert alert-danger d-none"></div>
+                <form id="issueForm">
+                    <div class="mb-3">
+                        <label for="issueBook" class="form-label">Book</label>
+                        <select class="form-select" id="issueBook" required></select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="issueMember" class="form-label">Member</label>
+                        <select class="form-select" id="issueMember" required></select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="dueDate" class="form-label">Due Date</label>
+                        <input type="date" class="form-control" id="dueDate" required min="">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-warning" id="saveIssue">Issue</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- User Modal -->
+<div class="modal fade" id="userModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-info text-white">
+                <h5 class="modal-title" id="userModalTitle">Add User</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="userError" class="alert alert-danger d-none"></div>
+                <form id="userForm">
+                    <input type="hidden" id="userId">
+                    <div class="mb-3">
+                        <label for="userUsername" class="form-label">Username</label>
+                        <input type="text" class="form-control" id="userUsername" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="userPassword" class="form-label">Password</label>
+                        <input type="password" class="form-control" id="userPassword" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="userQuestion" class="form-label">Security Question</label>
+                        <input type="text" class="form-control" id="userQuestion" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="userAnswer" class="form-label">Security Answer</label>
+                        <input type="text" class="form-control" id="userAnswer" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-info" id="saveUser">Save</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// === Data Initialization ===
+// Initialize data with default values if none exist in localStorage
+let users = JSON.parse(localStorage.getItem('users')) || [
+    { id: 1, username: 'admin', password: 'admin', question: 'What is your favorite color?', answer: 'blue' }
+];
+let books = JSON.parse(localStorage.getItem('books')) || [
+    { id: 1, title: 'The Great Gatsby', author: 'F. Scott Fitzgerald', isbn: '9780743273565', quantity: 5 },
+    { id: 2, title: '1984', author: 'George Orwell', isbn: '9780451524935', quantity: 3 }
+];
+let members = JSON.parse(localStorage.getItem('members')) || [
+    { id: 1, name: 'Jane Smith', email: 'jane@example.com', phone: '1234567890' },
+    { id: 2, name: 'John Doe', email: 'john@example.com', phone: '0987654321' }
+];
+let transactions = JSON.parse(localStorage.getItem('transactions')) || [
+    { id: 1, bookId: 1, memberId: 1, issueDate: '2025-08-20', dueDate: '2025-08-27', returnDate: null }
+];
+let currentUser = null;
+let nextBookId = books.length ? Math.max(...books.map(b => b.id)) + 1 : 3;
+let nextMemberId = members.length ? Math.max(...members.map(m => m.id)) + 1 : 3;
+let nextTransId = transactions.length ? Math.max(...transactions.map(t => t.id)) + 1 : 2;
+let nextUserId = users.length ? Math.max(...users.map(u => u.id)) + 1 : 2;
+
+// === Data Persistence ===
+// Save data to localStorage with error handling
+function saveData() {
+    try {
+        localStorage.setItem('users', JSON.stringify(users));
+        localStorage.setItem('books', JSON.stringify(books));
+        localStorage.setItem('members', JSON.stringify(members));
+        localStorage.setItem('transactions', JSON.stringify(transactions));
+        console.log('Data saved successfully');
+    } catch (e) {
+        console.error('Error saving to localStorage:', e);
+        alert('Failed to save data. Ensure localStorage is enabled.');
+    }
+}
+
+// === Utility Functions ===
+// Get available book quantity (total minus active loans)
+function getAvailableBooks(bookId) {
+    const book = books.find(b => b.id === bookId);
+    if (!book) return 0;
+    const activeLoans = transactions.filter(t => t.bookId === bookId && !t.returnDate).length;
+    return book.quantity - activeLoans;
+}
+
+// Set minimum due date to tomorrow
+function setMinDueDate() {
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    document.getElementById('dueDate').min = tomorrow.toISOString().split('T')[0];
+}
+
+// === Login Handling ===
+// Handle login form submission with robust validation
+document.getElementById('loginForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value;
+    const errorDiv = document.getElementById('loginError');
+    
+    if (!username || !password) {
+        errorDiv.textContent = 'Please enter both username and password';
+        errorDiv.classList.remove('d-none');
+        return;
+    }
+    
+    const user = users.find(u => u.username.toLowerCase() === username.toLowerCase() && u.password === password);
+    if (user) {
+        currentUser = user;
+        errorDiv.classList.add('d-none');
+        document.getElementById('login').style.display = 'none';
+        document.getElementById('app').style.display = 'block';
+        showSection('dashboard');
+        updateDashboard();
+        document.getElementById('welcomeMessage').textContent = `Welcome, ${user.username}!`;
+        console.log('Login successful for:', username);
+    } else {
+        errorDiv.textContent = 'Invalid username or password';
+        errorDiv.classList.remove('d-none');
+        document.getElementById('loginForm').reset();
+    }
+});
+
+// === Password Recovery ===
+// Handle multi-step password recovery process
+let forgotStep = 0;
+let forgotUser = null;
+document.getElementById('forgotLink').addEventListener('click', function() {
+    document.getElementById('login').style.display = 'none';
+    document.getElementById('forgot').style.display = 'block';
+    forgotStep = 0;
+    document.getElementById('forgotForm').reset();
+    document.getElementById('forgotError').classList.add('d-none');
+    document.getElementById('questionSection').style.display = 'none';
+    document.getElementById('newPasswordSection').style.display = 'none';
+});
+
+document.getElementById('forgotForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const errorDiv = document.getElementById('forgotError');
+    if (forgotStep === 0) {
+        const username = document.getElementById('forgotUsername').value.trim();
+        forgotUser = users.find(u => u.username.toLowerCase() === username.toLowerCase());
+        if (forgotUser) {
+            document.getElementById('securityQuestion').textContent = forgotUser.question;
+            document.getElementById('questionSection').style.display = 'block';
+            errorDiv.classList.add('d-none');
+            forgotStep = 1;
+        } else {
+            errorDiv.textContent = 'User not found';
+            errorDiv.classList.remove('d-none');
+        }
+    } else if (forgotStep === 1) {
+        const answer = document.getElementById('securityAnswer').value.trim();
+        if (answer.toLowerCase() === forgotUser.answer.toLowerCase()) {
+            document.getElementById('newPasswordSection').style.display = 'block';
+            errorDiv.classList.add('d-none');
+            forgotStepinters = 2;
+        } else {
+            errorDiv.textContent = 'Incorrect answer';
+            errorDiv.classList.remove('d-none');
+        }
+    } else if (forgotStep === 2) {
+        const newPassword = document.getElementById('newPassword').value;
+        if (newPassword.length < 4) {
+            errorDiv.textContent = 'Password must be at least 4 characters';
+            errorDiv.classList.remove('d-none');
+            return;
+        }
+        forgotUser.password = newPassword;
+        saveData();
+        alert('Password reset successful');
+        document.getElementById('forgot').style.display = 'none';
+        document.getElementById('login').style.display = 'block';
+        document.getElementById('forgotForm').reset();
+    }
+});
+
+document.getElementById('backToLogin').addEventListener('click', function() {
+    document.getElementById('forgot').style.display = 'none';
+    document.getElementById('login').style.display = 'block';
+});
+
+// === Logout ===
+// Handle logout and reset to login page
+document.getElementById('logout').addEventListener('click', function() {
+    currentUser = null;
+    document.getElementById('app').style.display = 'none';
+    document.getElementById('login').style.display = 'block';
+    document.getElementById('loginForm').reset();
+    document.getElementById('loginError').classList.add('d-none');
+});
+
+// === Section Navigation ===
+// Show the selected section and highlight active link
+function showSection(section) {
+    ['dashboard', 'books', 'members', 'transactions', 'users'].forEach(s => {
+        document.getElementById(s).style.display = s === section ? 'block' : 'none';
+    });
+    document.querySelectorAll('.nav-link').forEach(link => {
+        link.classList.remove('active');
+        if (link.dataset.section === section) {
+            link.classList.add('active');
+        }
+    });
+    if (section === 'dashboard') updateDashboard();
+    if (section === 'books') renderBooks();
+    if (section === 'members') renderMembers();
+    if (section === 'transactions') renderTransactions();
+    if (section === 'users') renderUsers();
+}
+
+document.querySelectorAll('.nav-link[data-section]').forEach(link => {
+    link.addEventListener('click', function(e) {
+        e.preventDefault();
+        showSection(this.dataset.section);
+    });
+});
+
+// === Dashboard ===
+// Update dashboard statistics
+function updateDashboard() {
+    document.getElementById('totalBooks').textContent = books.length;
+    document.getElementById('totalMembers').textContent = members.length;
+    document.getElementById('activeTrans').textContent = transactions.filter(t => !t.returnDate).length;
+}
+
+// === Books Management ===
+// Render books table with search filter and availability
+function renderBooks(search = '') {
+    const tbody = document.getElementById('booksTable');
+    tbody.innerHTML = '';
+    books.filter(b => b.title.toLowerCase().includes(search.toLowerCase()) || 
+                     b.author.toLowerCase().includes(search.toLowerCase()) || 
+                     b.isbn.includes(search))
+        .forEach(book => {
+            const available = getAvailableBooks(book.id);
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${book.id}</td>
+                <td>${book.title}</td>
+                <td>${book.author}</td>
+                <td>${book.isbn}</td>
+                <td>${book.quantity}</td>
+                <td>${available}</td>
+                <td>
+                    <button class="btn btn-sm btn-info editBook" data-id="${book.id}">Edit</button>
+                    <button class="btn btn-sm btn-danger deleteBook" data-id="${book.id}" ${available < book.quantity ? 'disabled' : ''}>Delete</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    attachBookEvents();
+}
+
+document.getElementById('bookSearch').addEventListener('input', function() {
+    renderBooks(this.value);
+});
+
+// Attach event listeners for book edit/delete
+function attachBookEvents() {
+    document.querySelectorAll('.editBook').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const id = parseInt(this.dataset.id);
+            const book = books.find(b => b.id === id);
+            document.getElementById('bookId').value = book.id;
+            document.getElementById('bookTitle').value = book.title;
+            document.getElementById('bookAuthor').value = book.author;
+            document.getElementById('bookISBN').value = book.isbn;
+            document.getElementById('bookQuantity').value = book.quantity;
+            document.getElementById('bookModalTitle').textContent = 'Edit Book';
+            document.getElementById('bookError').classList.add('d-none');
+            new bootstrap.Modal(document.getElementById('bookModal')).show();
+        });
+    });
+    document.querySelectorAll('.deleteBook').forEach(btn => {
+        btn.addEventListener('click', function() {
+            if (confirm('Delete this book?')) {
+                const id = parseInt(this.dataset.id);
+                books = books.filter(b => b.id !== id);
+                transactions = transactions.filter(t => t.bookId !== id);
+                saveData();
+                renderBooks();
+                updateDashboard();
+            }
+        });
+    });
+}
+
+// Save book (add or edit) with validation
+document.getElementById('saveBook').addEventListener('click', function() {
+    const id = document.getElementById('bookId').value;
+    const title = document.getElementById('bookTitle').value.trim();
+    const author = document.getElementById('bookAuthor').value.trim();
+    const isbn = document.getElementById('bookISBN').value.trim();
+    const quantity = parseInt(document.getElementById('bookQuantity').value);
+    const errorDiv = document.getElementById('bookError');
+    
+    if (!title || !author || !isbn || !/^[0-9]{10,13}$/.test(isbn) || quantity < 1) {
+        errorDiv.textContent = 'Please fill all fields correctly. ISBN must be 10-13 digits.';
+        errorDiv.classList.remove('d-none');
+        return;
+    }
+    
+    if (id) {
+        const book = books.find(b => b.id == id);
+        book.title = title;
+        book.author = author;
+        book.isbn = isbn;
+        book.quantity = Math.max(quantity, getAvailableBooks(book.id));
+    } else {
+        books.push({ id: nextBookId++, title, author, isbn, quantity });
+    }
+    saveData();
+    renderBooks();
+    updateDashboard();
+    bootstrap.Modal.getInstance(document.getElementById('bookModal')).hide();
+});
+
+// Reset book modal
+const bookModal = document.getElementById('bookModal');
+bookModal.addEventListener('hidden.bs.modal', function() {
+    document.getElementById('bookForm').reset();
+    document.getElementById('bookId').value = '';
+    document.getElementById('bookModalTitle').textContent = 'Add Book';
+    document.getElementById('bookError').classList.add('d-none');
+});
+
+// === Members Management ===
+// Render members table with search filter
+function renderMembers(search = '') {
+    const tbody = document.getElementById('membersTable');
+    tbody.innerHTML = '';
+    members.filter(m => m.name.toLowerCase().includes(search.toLowerCase()) || 
+                      m.email.toLowerCase().includes(search.toLowerCase()))
+        .forEach(member => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${member.id}</td>
+                <td>${member.name}</td>
+                <td>${member.email}</td>
+                <td>${member.phone}</td>
+                <td>
+                    <button class="btn btn-sm btn-info editMember" data-id="${member.id}">Edit</button>
+                    <button class="btn btn-sm btn-danger deleteMember" data-id="${member.id}" ${transactions.some(t => t.memberId === member.id && !t.returnDate) ? 'disabled' : ''}>Delete</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    attachMemberEvents();
+}
+
+document.getElementById('memberSearch').addEventListener('input', function() {
+    renderMembers(this.value);
+});
+
+// Attach event listeners for member edit/delete
+function attachMemberEvents() {
+    document.querySelectorAll('.editMember').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const id = parseInt(this.dataset.id);
+            const member = members.find(m => m.id === id);
+            document.getElementById('memberId').value = member.id;
+            document.getElementById('memberName').value = member.name;
+            document.getElementById('memberEmail').value = member.email;
+            document.getElementById('memberPhone').value = member.phone;
+            document.getElementById('memberModalTitle').textContent = 'Edit Member';
+            document.getElementById('memberError').classList.add('d-none');
+            new bootstrap.Modal(document.getElementById('memberModal')).show();
+        });
+    });
+    document.querySelectorAll('.deleteMember').forEach(btn => {
+        btn.addEventListener('click', function() {
+            if (confirm('Delete this member?')) {
+                const id = parseInt(this.dataset.id);
+                members = members.filter(m => m.id !== id);
+                transactions = transactions.filter(t => t.memberId !== id);
+                saveData();
+                renderMembers();
+                updateDashboard();
+            }
+        });
+    });
+}
+
+// Save member (add or edit) with validation
+document.getElementById('saveMember').addEventListener('click', function() {
+    const id = document.getElementById('memberId').value;
+    const name = document.getElementById('memberName').value.trim();
+    const email = document.getElementById('memberEmail').value.trim();
+    const phone = document.getElementById('memberPhone').value.trim();
+    const errorDiv = document.getElementById('memberError');
+    
+    if (!name || !email || !/^[0-9]{10}$/.test(phone)) {
+        errorDiv.textContent = 'Please fill all fields correctly. Phone must be 10 digits.';
+        errorDiv.classList.remove('d-none');
+        return;
+    }
+    
+    if (id) {
+        const member = members.find(m => m.id == id);
+        member.name = name;
+        member.email = email;
+        member.phone = phone;
+    } else {
+        members.push({ id: nextMemberId++, name, email, phone });
+    }
+    saveData();
+    renderMembers();
+    updateDashboard();
+    bootstrap.Modal.getInstance(document.getElementById('memberModal')).hide();
+});
+
+// Reset member modal
+const memberModal = document.getElementById('memberModal');
+memberModal.addEventListener('hidden.bs.modal', function() {
+    document.getElementById('memberForm').reset();
+    document.getElementById('memberId').value = '';
+    document.getElementById('memberModalTitle').textContent = 'Add Member';
+    document.getElementById('memberError').classList.add('d-none');
+});
+
+// === Transactions Management ===
+// Render transactions table with search filter and status
+function renderTransactions(search = '') {
+    const tbody = document.getElementById('transTable');
+    tbody.innerHTML = '';
+    transactions.filter(t => {
+        const book = books.find(b => b.id === t.bookId);
+        const member = members.find(m => m.id === t.memberId);
+        const bookTitle = book ? book.title : '';
+        const memberName = member ? member.name : '';
+        return bookTitle.toLowerCase().includes(search.toLowerCase()) || 
+               memberName.toLowerCase().includes(search.toLowerCase());
+    }).forEach(trans => {
+        const book = books.find(b => b.id === trans.bookId);
+        const member = members.find(m => m.id === trans.memberId);
+        const dueDate = new Date(trans.dueDate);
+        const today = new Date();
+        const status = !trans.returnDate ? (dueDate < today ? 'Overdue' : 'Active') : 'Returned';
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td>${trans.id}</td>
+            <td>${book ? book.title : 'Deleted'}</td>
+            <td>${member ? member.name : 'Deleted'}</td>
+            <td>${trans.issueDate}</td>
+            <td>${trans.dueDate}</td>
+            <td>${trans.returnDate || 'Not Returned'}</td>
+            <td><span class="badge ${status === 'Overdue' ? 'bg-danger' : status === 'Active' ? 'bg-warning' : 'bg-success'}">${status}</span></td>
+            <td>
+                ${!trans.returnDate ? `<button class="btn btn-sm btn-success returnBook" data-id="${trans.id}">Return</button>` : ''}
+            </td>
+        `;
+        tbody.appendChild(tr);
+    });
+    attachTransEvents();
+    populateIssueSelects();
+}
+
+document.getElementById('transSearch').addEventListener('input', function() {
+    renderTransactions(this.value);
+});
+
+// Populate book and member dropdowns for issuing books
+function populateIssueSelects() {
+    const bookSelect = document.getElementById('issueBook');
+    bookSelect.innerHTML = '<option value="">Select Book</option>';
+    books.forEach(book => {
+        const available = getAvailableBooks(book.id);
+        if (available > 0) {
+            const option = document.createElement('option');
+            option.value = book.id;
+            option.textContent = `${book.title} (Available: ${available})`;
+            bookSelect.appendChild(option);
+        }
+    });
+
+    const memberSelect = document.getElementById('issueMember');
+    memberSelect.innerHTML = '<option value="">Select Member</option>';
+    members.forEach(member => {
+        const option = document.createElement('option');
+        option.value = member.id;
+        option.textContent = member.name;
+        memberSelect.appendChild(option);
+    });
+    
+    setMinDueDate();
+}
+
+// Attach event listeners for return book
+function attachTransEvents() {
+    document.querySelectorAll('.returnBook').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const id = parseInt(this.dataset.id);
+            const trans = transactions.find(t => t.id === id);
+            trans.returnDate = new Date().toISOString().split('T')[0];
+            saveData();
+            renderTransactions();
+            updateDashboard();
+        });
+    });
+}
+
+// Issue a new book with availability check
+document.getElementById('saveIssue').addEventListener('click', function() {
+    const bookId = parseInt(document.getElementById('issueBook').value);
+    const memberId = parseInt(document.getElementById('issueMember').value);
+    const dueDate = document.getElementById('dueDate').value;
+    const errorDiv = document.getElementById('issueError');
+    
+    if (!bookId || !memberId || !dueDate) {
+        errorDiv.textContent = 'Please fill all fields';
+        errorDiv.classList.remove('d-none');
+        return;
+    }
+    
+    const available = getAvailableBooks(bookId);
+    if (available <= 0) {
+        errorDiv.textContent = 'No copies of this book are available';
+        errorDiv.classList.remove('d-none');
+        return;
+    }
+    
+    transactions.push({
+        id: nextTransId++,
+        bookId,
+        memberId,
+        issueDate: new Date().toISOString().split('T')[0],
+        dueDate,
+        returnDate: null
+    });
+    saveData();
+    renderTransactions();
+    updateDashboard();
+    bootstrap.Modal.getInstance(document.getElementById('issueModal')).hide();
+    errorDiv.classList.add('d-none');
+});
+
+// Reset issue modal
+const issueModal = document.getElementById('issueModal');
+issueModal.addEventListener('hidden.bs.modal', function() {
+    document.getElementById('issueForm').reset();
+    document.getElementById('issueError').classList.add('d-none');
+});
+
+// === Users Management ===
+// Render users table with search filter
+function renderUsers(search = '') {
+    const tbody = document.getElementById('usersTable');
+    tbody.innerHTML = '';
+    users.filter(u => u.username.toLowerCase().includes(search.toLowerCase()))
+        .forEach(user => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${user.id}</td>
+                <td>${user.username}</td>
+                <td>${user.question}</td>
+                <td>
+                    <button class="btn btn-sm btn-info editUser" data-id="${user.id}">Edit</button>
+                    <button class="btn btn-sm btn-danger deleteUser" data-id="${user.id}" ${user.id === currentUser.id ? 'disabled' : ''}>Delete</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    attachUserEvents();
+}
+
+document.getElementById('userSearch').addEventListener('input', function() {
+    renderUsers(this.value);
+});
+
+// Attach event listeners for user edit/delete
+function attachUserEvents() {
+    document.querySelectorAll('.editUser').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const id = parseInt(this.dataset.id);
+            const user = users.find(u => u.id === id);
+            document.getElementById('userId').value = user.id;
+            document.getElementById('userUsername').value = user.username;
+            document.getElementById('userPassword').value = '';
+            document.getElementById('userQuestion').value = user.question;
+            document.getElementById('userAnswer').value = user.answer;
+            document.getElementById('userModalTitle').textContent = 'Edit User';
+            document.getElementById('userError').classList.add('d-none');
+            new bootstrap.Modal(document.getElementById('userModal')).show();
+        });
+    });
+    document.querySelectorAll('.deleteUser').forEach(btn => {
+        btn.addEventListener('click', function() {
+            if (confirm('Delete this user?')) {
+                const id = parseInt(this.dataset.id);
+                users = users.filter(u => u.id !== id);
+                saveData();
+                renderUsers();
+            }
+        });
+    });
+}
+
+// Save user (add or edit) with validation
+document.getElementById('saveUser').addEventListener('click', function() {
+    const id = document.getElementById('userId').value;
+    const username = document.getElementById('userUsername').value.trim();
+    const password = document.getElementById('userPassword').value;
+    const question = document.getElementById('userQuestion').value.trim();
+    const answer = document.getElementById('userAnswer').value.trim();
+    const errorDiv = document.getElementById('userError');
+    
+    if (!username || (id ? false : !password) || !question || !answer) {
+        errorDiv.textContent = 'Please fill all fields. Password is required for new users.';
+        errorDiv.classList.remove('d-none');
+        return;
+    }
+    
+    if (users.some(u => u.username.toLowerCase() === username.toLowerCase() && u.id != id)) {
+        errorDiv.textContent = 'Username already exists';
+        errorDiv.classList.remove('d-none');
+        return;
+    }
+    
+    if (id) {
+        const user = users.find(u => u.id == id);
+        user.username = username;
+        if (password) user.password = password;
+        user.question = question;
+        user.answer = answer;
+    } else {
+        users.push({ id: nextUserId++, username, password, question, answer });
+    }
+    saveData();
+    renderUsers();
+    bootstrap.Modal.getInstance(document.getElementById('userModal')).hide();
+});
+
+// Reset user modal
+const userModal = document.getElementById('userModal');
+userModal.addEventListener('hidden.bs.modal', function() {
+    document.getElementById('userForm').reset();
+    document.getElementById('userId').value = '';
+    document.getElementById('userModalTitle').textContent = 'Add User';
+    document.getElementById('userError').classList.add('d-none');
+});
+
+// === Initial Load ===
+// Initialize data and check login status
+try {
+    if (localStorage.getItem('users') === null) {
+        saveData(); // Initialize localStorage with default data
+    }
+    if (currentUser) {
+        document.getElementById('login').style.display = 'none';
+        document.getElementById('app').style.display = 'block';
+        showSection('dashboard');
+    }
+    setMinDueDate();
+} catch (e) {
+    console.error('Error initializing data:', e);
+    alert('Failed to initialize data. Ensure localStorage is enabled.');
+}
+</script>
+
+</body>
+</html>
